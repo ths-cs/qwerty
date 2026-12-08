@@ -82,7 +82,28 @@ label.chk input{width:18px;height:18px;accent-color:var(--m)}
 .done .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .done .btn.light{border-color:#fff;color:#fff}
 #copied{min-height:1.5em;font-size:14px}
+.done.start{background:rgba(20,16,17,.94)}
+.start form{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.start input{font:16px Archivo,sans-serif;padding:10px 12px;min-height:44px;width:16em;max-width:100%;border-radius:10px;border:2px solid #fff;background:#fff;color:#1d1719}
+.start .err{color:#ffb3a8;min-height:1.5em;font-size:15px}
+#tray.locked{opacity:.45;pointer-events:none}
+#name[readonly]{opacity:.7}
 .done textarea{width:min(100%,520px);font:14px Archivo,sans-serif;border-radius:8px;padding:8px}
+#teacher{background:var(--panel);border:1.5px solid var(--m2);border-radius:14px;padding:16px 18px;margin:4px 0 18px}
+#teacher h2{margin:0 0 4px;font-size:22px;font-weight:800;font-stretch:110%}
+#teacher h3{margin:16px 0 8px;font-size:16px}
+#teacher p{margin:0;color:var(--muted);font-size:14px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}
+.tgrid label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.tgrid label.chk{flex-direction:row;color:var(--ink);font-size:15px}
+#teacher select,#teacher input[type=number],#tLink{font:16px Archivo,sans-serif;padding:8px 10px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+.linkrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+#tLink{flex:1 1 320px;font-size:14px}
+.linkrow a.btn{text-decoration:none;display:inline-flex;align-items:center}
+#assignNote{font-size:15px;background:color-mix(in srgb,var(--m) 10%,transparent);border-left:4px solid var(--m);padding:8px 12px;border-radius:6px;margin:0}
+.cap.key{color:var(--m)}
+body.big .inner{max-width:1600px}
+body.big .board{max-width:none}
 .help{color:var(--muted);font-size:14px;margin:14px 0 40px}
 @keyframes pop{0%{transform:scale(.85);box-shadow:0 0 0 4px var(--good)}100%{transform:none}}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
@@ -108,23 +129,44 @@ label.chk input{width:18px;height:18px;accent-color:var(--m)}
 <main class="wrap"><div class="inner">
   <div class="controls">
     <div class="grp"><small>Your name</small><input id="name" type="text" autocomplete="name" placeholder="First and last name" maxlength="60"></div>
-    <div class="grp"><small>Keys to place</small><div class="seg" id="modeSeg">
+    <div class="grp setting"><small>Keys to place</small><div class="seg" id="modeSeg">
       <button data-v="letters">Letters</button><button data-v="num">+ Numbers</button><button data-v="all">Whole keyboard</button></div></div>
-    <div class="grp"><small>Check answers</small><div class="seg" id="fbSeg">
+    <div class="grp setting"><small>Check answers</small><div class="seg" id="fbSeg">
       <button data-v="1">Each drop</button><button data-v="0">At the end</button></div></div>
-    <div class="grp"><small>Tile order</small><div class="seg" id="ordSeg">
-      <button data-v="abc">A–Z</button><button data-v="mix">Shuffled · double points</button></div></div>
-    <label class="chk"><input type="checkbox" id="bumps" checked> F and J bumps</label>
+    <div class="grp setting"><small>Tile order</small><div class="seg" id="ordSeg">
+      <button data-v="abc">A–Z</button><button data-v="mix" id="mixBtn">Shuffled · double points</button></div></div>
+    <label class="chk setting"><input type="checkbox" id="bumps" checked> F and J bumps</label>
+    <p id="assignNote" hidden></p>
     <div class="actions">
       <button class="btn" id="peek">Peek 2s</button>
       <button class="btn" id="check" hidden>Check</button>
       <button class="btn solid" id="newRound">New round</button>
     </div>
   </div>
+  <section id="teacher" hidden>
+    <h2>Teacher mode</h2>
+    <p>No name needed and nothing is sent from here. Anyone who adds #teacher to the address can open this view.</p>
+    <h3>Make an assignment link</h3>
+    <div class="tgrid">
+      <label>Keys to place<select id="tMode"><option value="letters">Letters</option><option value="num">Letters + numbers</option><option value="all">Whole keyboard</option></select></label>
+      <label>Tile order<select id="tOrder"><option value="az">A–Z</option><option value="shuffled">Shuffled</option></select></label>
+      <label>Check answers<select id="tCheck"><option value="drop">Each drop</option><option value="end">At the end</option></select></label>
+      <label>Points per key<input id="tKey" type="number" min="0" max="100" value="10"></label>
+      <label>Miss costs<input id="tMiss" type="number" min="0" max="100" value="3"></label>
+      <label>Peek costs<input id="tPeekCost" type="number" min="0" max="100" value="10"></label>
+      <label>Shuffle multiplier<input id="tBonus" type="number" min="1" max="5" step="0.5" value="2"></label>
+      <label class="chk"><input type="checkbox" id="tPeek" checked> Allow Peek</label>
+      <label class="chk"><input type="checkbox" id="tBumps" checked> F and J bumps</label>
+    </div>
+    <div class="linkrow"><input id="tLink" readonly aria-label="Assignment link"><button class="btn" id="tCopy">Copy link</button><a class="btn" id="tOpen" target="_blank" rel="noopener">Try it</a></div>
+    <p id="tCopied" aria-live="polite"></p>
+    <h3>Projector</h3>
+    <div class="linkrow"><button class="btn" id="tKeyBtn" aria-pressed="false">Show answer key</button><button class="btn" id="tBig" aria-pressed="false">Bigger keyboard</button></div>
+  </section>
   <div class="board" id="board"><div class="kb" id="kb"></div></div>
   <div class="trayhead"><h2>Key tiles</h2><span id="trayInfo"></span></div>
   <div id="tray"></div>
-  <p class="help">Drag a tile onto the keyboard, or click a tile and then click its spot. In “At the end” mode you can move tiles around, or drag one back to the tray, before pressing Check. Dark keys are already in place. Each key is worth 10 points; a miss costs 3 and a peek costs 10. Shuffled rounds score double.</p>
+  <p class="help">Drag a tile onto the keyboard, or click a tile and then click its spot. In “At the end” mode you can move tiles around, or drag one back to the tray, before pressing Check. Dark keys are already in place. <span id="rules"></span></p>
 </div></main>
 
 <script>
@@ -142,7 +184,8 @@ const ROWS=[
 const KEYS=[];ROWS.forEach((r,ri)=>r.forEach((k,ci)=>KEYS.push({...k,w:k.w||1,id:'k'+ri+'_'+ci,row:ri})));
 const MODES={letters:['letter'],num:['letter','num'],all:['letter','num','sym','mod']};
 const $=id=>document.getElementById(id);
-let st, sel=null, peeking=false, tick=null;
+let st, sel=null, peeking=false, tick=null, nameOK=false, teacher=false, assigned=false, showKey=false;
+const DEF={key:10,miss:3,peekCost:10,bonus:2,peek:true};let CFG={...DEF};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const CAT=['letter','num','sym','mod'];
@@ -153,7 +196,7 @@ const tileById=id=>st.tiles.find(t=>t.id===id);
 const fmt=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const elapsed=()=>st.start?(st.end||Date.now())-st.start:0;
 const who=()=>$('name').value.trim();
-const bestKey=()=>'kbq-score-'+st.mode+'-'+(st.instant?'i':'c')+'-'+st.order+'-'+who().toLowerCase();
+const bestKey=()=>'kbq-score-'+st.mode+'-'+(st.instant?'i':'c')+'-'+st.order+'-'+who().toLowerCase()+(assigned?'-'+location.hash:'');
 const MODE_NAME={letters:'Letters',num:'Letters + numbers',all:'Whole keyboard'};
 function resultText(){return `${who()} · QWERTY Key Quiz · ${MODE_NAME[st.mode]}, ${st.instant?'checked each drop':'checked at the end'}, ${st.order==='mix'?'shuffled':'A–Z'} · ${st.tiles.length} keys in ${fmt(elapsed())} · ${st.misses} ${st.misses===1?'miss':'misses'} · ${st.peeks} ${st.peeks===1?'peek':'peeks'} · ${score()} points · ${new Date(st.end).toLocaleString([], {dateStyle:'medium',timeStyle:'short'})}`}
 async function copyResults(){
@@ -162,7 +205,7 @@ async function copyResults(){
   catch(e){st.copyMsg='Copy blocked. Select the text below and copy it:';st.copyFallback=true}
   render();if(st.copyFallback)document.querySelector('.done textarea')?.select();
 }
-const score=()=>Math.max(0,Object.keys(st.locked).length*10-st.misses*3-st.peeks*10)*(st.order==='mix'?2:1);
+const score=()=>Math.round(Math.max(0,Object.keys(st.locked).length*CFG.key-st.misses*CFG.miss-st.peeks*CFG.peekCost)*(st.order==='mix'?CFG.bonus:1));
 
 function newRound(mode=st?.mode||'letters',instant=st?st.instant:true,bumps=st?st.bumps:true,order=st?.order||'abc'){
   st={mode,instant,bumps,order,placed:{},locked:{},wrong:{},misses:0,peeks:0,trouble:{},start:0,end:0,done:false};
@@ -179,6 +222,7 @@ function render(){
     let inner;
     if(!q.includes(k.c)) inner=capHTML(k,'given');
     else if(peeking&&!st.placed[k.id]) inner=capHTML(k,'given');
+    else if(showKey&&!st.placed[k.id]) inner=capHTML(k,'key');
     else if(st.placed[k.id]){const t=tileById(st.placed[k.id]);
       inner=st.locked[k.id]?capHTML(t,st.justLocked===k.id?'lock':''):tileHTML(t).replace('class="tile','class="tile'+(st.wrong[k.id]?' wrongt':''));
       if(st.wrong[k.id]) inner=inner.replace('class="cap','class="cap wrong');}
@@ -200,9 +244,19 @@ function render(){
   document.querySelectorAll('#ordSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.order));
   $('bumps').checked=st.bumps;
   const old=$('board').querySelector('.done');if(old)old.remove();
+  $('tray').classList.toggle('locked',!nameOK);
+  $('name').readOnly=nameOK&&!!st.start&&!st.done;
+  $('peek').disabled=st.done||!nameOK;$('peek').hidden=!CFG.peek;
+  if(!nameOK){const d=document.createElement('div');d.className='done start';
+    d.innerHTML=`<h3>Who's playing?</h3><p>Type your first and last name to start.</p><form id="startForm"><input id="startName" type="text" autocomplete="off" maxlength="60" placeholder="First and last name" aria-label="Your name"><button class="btn solid" style="border-color:#fff">Start</button></form><p class="err" id="startErr" aria-live="polite"></p>`;
+    $('board').appendChild(d);const inp=$('startName');inp.value=who();
+    $('startForm').onsubmit=e=>{e.preventDefault();const v=inp.value.trim().replace(/\s+/g,' ');
+      if(v.length<2||!/\s/.test(v)){$('startErr').textContent='Please type your first and last name.';inp.focus();return}
+      $('name').value=v;try{localStorage.setItem('kbq-name',v)}catch(e){}nameOK=true;render()};
+    setTimeout(()=>{inp.focus();inp.select()},0);}
   if(st.done){const tr=Object.entries(st.trouble).sort((a,b)=>b[1]-a[1]).slice(0,6);
     const d=document.createElement('div');d.className='done';
-    d.innerHTML=`<h3>${st.misses===0&&st.peeks===0?'Perfect keyboard!':'Keyboard complete'}</h3>${who()?`<p>${esc(who())}</p>`:''}<p>${total} keys in ${fmt(elapsed())} with ${st.misses} ${st.misses===1?'miss':'misses'} and ${st.peeks} ${st.peeks===1?'peek':'peeks'}</p><p><b style="font-size:22px">${score()} points</b>${st.order==='mix'?' (shuffled, double points)':''}${st.newBest?' · new best score':''}</p>${tr.length?`<p>Keys to practise: ${tr.map(([l,n])=>esc(l)+(n>1?' ×'+n:'')).join(', ')}</p>`:''}<div class="row"><button class="btn light" id="copy">Copy results</button>${FORM_URL?`<a class="btn solid" id="send" href="${esc(FORM_URL+encodeURIComponent(resultText()))}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;border-color:#fff">Send score to teacher</a>`:''}<button class="btn light" id="again">Play again</button></div><p id="copied" aria-live="polite">${esc(st.copyMsg||'')}</p>${st.copyFallback?`<textarea rows="3" readonly>${esc(resultText())}</textarea>`:''}`;
+    d.innerHTML=`<h3>${st.misses===0&&st.peeks===0?'Perfect keyboard!':'Keyboard complete'}</h3>${who()?`<p>${esc(who())}</p>`:''}<p>${total} keys in ${fmt(elapsed())} with ${st.misses} ${st.misses===1?'miss':'misses'} and ${st.peeks} ${st.peeks===1?'peek':'peeks'}</p><p><b style="font-size:22px">${score()} points</b>${st.order==='mix'?` (shuffled, ×${CFG.bonus} points)`:''}${st.newBest?' · new best score':''}</p>${tr.length?`<p>Keys to practise: ${tr.map(([l,n])=>esc(l)+(n>1?' ×'+n:'')).join(', ')}</p>`:''}<div class="row"><button class="btn light" id="copy">Copy results</button>${FORM_URL&&!teacher?`<a class="btn solid" id="send" href="${esc(FORM_URL+encodeURIComponent(resultText()))}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;border-color:#fff">Send score to teacher</a>`:''}<button class="btn light" id="again">Play again</button></div><p id="copied" aria-live="polite">${esc(st.copyMsg||'')}</p>${st.copyFallback?`<textarea rows="3" readonly>${esc(resultText())}</textarea>`:''}`;
     $('board').appendChild(d);$('again').onclick=()=>newRound();$('copy').onclick=copyResults;if($('send'))$('send').onclick=e=>{if(!who()){e.preventDefault();$('name').classList.add('need');$('name').focus();st.copyMsg='Type your name above first, then press Send score to teacher.';render()}};}
   updateTime();st.justLocked=null;
 }
@@ -236,7 +290,7 @@ $('check').onclick=()=>{let bad=0;
 let drag=null;
 const hit=(x,y)=>{const el=document.elementFromPoint(x,y);return{slot:el?.closest('[data-slot]'),tray:el?.closest('#tray')}};
 const clearOver=()=>document.querySelectorAll('.over').forEach(e=>e.classList.remove('over'));
-document.addEventListener('pointerdown',e=>{const tile=e.target.closest('.tile');if(!tile||st.done||e.button>0)return;
+document.addEventListener('pointerdown',e=>{const tile=e.target.closest('.tile');if(!tile||st.done||!nameOK||e.button>0)return;
   drag={tid:tile.dataset.tile,x:e.clientX,y:e.clientY,el:tile,moved:false};});
 document.addEventListener('pointermove',e=>{if(!drag)return;
   if(!drag.moved){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;drag.moved=true;startClock();
@@ -251,21 +305,50 @@ document.addEventListener('pointercancel',()=>{if(drag?.g)drag.g.remove();drag=n
 $('kb').addEventListener('click',e=>{const w=e.target.closest('.well');if(w&&sel)drop(sel,w.closest('[data-slot]').dataset.slot)});
 $('kb').addEventListener('keydown',e=>{const w=e.target.closest('.well');if(w&&sel&&(e.key==='Enter'||e.key===' ')){e.preventDefault();drop(sel,w.closest('[data-slot]').dataset.slot)}});
 $('tray').addEventListener('click',e=>{if(sel&&!e.target.closest('.tile')&&slotOfTile(sel)){toTray(sel);sel=null;render()}});
-document.addEventListener('keydown',e=>{const t=e.target.closest?.('.tile');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sel=sel===t.dataset.tile?null:t.dataset.tile;render();document.querySelector(`[data-tile="${sel}"]`)?.focus()}});
+document.addEventListener('keydown',e=>{const t=e.target.closest?.('.tile');if(t&&nameOK&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sel=sel===t.dataset.tile?null:t.dataset.tile;render();document.querySelector(`[data-tile="${sel}"]`)?.focus()}});
 
 $('modeSeg').onclick=e=>{const b=e.target.closest('button');if(b)newRound(b.dataset.v)};
 $('fbSeg').onclick=e=>{const b=e.target.closest('button');if(b)newRound(st.mode,b.dataset.v==='1')};
 $('ordSeg').onclick=e=>{const b=e.target.closest('button');if(b)newRound(st.mode,st.instant,st.bumps,b.dataset.v)};
 try{$('name').value=localStorage.getItem('kbq-name')||''}catch(e){}
-$('name').oninput=()=>{$('name').classList.remove('need');if(st.done){st.copyMsg='';render()}try{localStorage.setItem('kbq-name',$('name').value)}catch(e){}
+$('name').oninput=()=>{$('name').classList.remove('need');if(!who()&&nameOK){nameOK=false;render();return}if(st.done){st.copyMsg='';render()}try{localStorage.setItem('kbq-name',$('name').value)}catch(e){}
   const b=store.get(bestKey());$('sBest').textContent=b??'–'};
 $('bumps').onchange=e=>{st.bumps=e.target.checked;render()};
 $('newRound').onclick=()=>newRound();
-$('peek').onclick=()=>{if(peeking||st.done)return;peeking=true;st.peeks++;startClock();render();setTimeout(()=>{peeking=false;render()},2000)};
+$('peek').onclick=()=>{if(peeking||st.done||!nameOK||!CFG.peek)return;peeking=true;st.peeks++;startClock();render();setTimeout(()=>{peeking=false;render()},2000)};
 
 const ro=new ResizeObserver(()=>{const w=$('kb').clientWidth;document.documentElement.style.setProperty('--u',(w/15)+'px')});
 ro.observe($('kb'));
-newRound();
+const MODE_P={letters:'letters',num:'num',numbers:'num',all:'all'};
+const numP=(P,k,d,lo,hi)=>{const v=parseFloat(P.get(k));return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d};
+function applyHash(){
+  const h=decodeURIComponent(location.hash.slice(1));
+  teacher=h==='teacher';const P=new URLSearchParams(h.includes('=')?h:'');assigned=!teacher&&[...P.keys()].length>0;
+  CFG={key:numP(P,'key',DEF.key,0,100),miss:numP(P,'miss',DEF.miss,0,100),peekCost:numP(P,'peekcost',DEF.peekCost,0,100),bonus:numP(P,'bonus',DEF.bonus,1,5),peek:P.get('peek')!=='off'};
+  const mode=MODE_P[P.get('mode')]||(assigned?'letters':st?.mode||'letters');
+  const order=P.get('order')==='shuffled'?'mix':P.get('order')==='az'?'abc':(assigned?'abc':st?.order||'abc');
+  const instant=P.get('check')==='end'?false:P.get('check')==='drop'?true:(assigned?true:st?st.instant:true);
+  const bumps=P.get('bumps')==='off'?false:P.get('bumps')==='on'?true:(assigned?true:st?st.bumps:true);
+  document.querySelectorAll('.setting').forEach(e=>e.hidden=assigned);
+  $('teacher').hidden=!teacher;if(!teacher){showKey=false;document.body.classList.remove('big')}
+  if(teacher)nameOK=true;else nameOK=false;
+  $('mixBtn').textContent=CFG.bonus>1?`Shuffled · ×${CFG.bonus} points`:'Shuffled';
+  $('rules').textContent=`Each key is worth ${CFG.key} points; a miss costs ${CFG.miss}${CFG.peek?` and a peek costs ${CFG.peekCost}`:''}.${CFG.bonus>1?` Shuffled rounds score ×${CFG.bonus}.`:''}`;
+  $('assignNote').hidden=!assigned;
+  if(assigned)$('assignNote').textContent=`Assignment: ${MODE_NAME[mode]} · ${order==='mix'?'shuffled tiles':'A–Z tiles'} · ${instant?'checked each drop':'checked at the end'}${CFG.peek?'':' · no peeking'}`;
+  newRound(mode,instant,bumps,order);
+}
+function buildLink(){
+  const P=new URLSearchParams({mode:$('tMode').value,order:$('tOrder').value,check:$('tCheck').value});
+  if(!$('tPeek').checked)P.set('peek','off');if(!$('tBumps').checked)P.set('bumps','off');
+  [['tKey','key',DEF.key],['tMiss','miss',DEF.miss],['tPeekCost','peekcost',DEF.peekCost],['tBonus','bonus',DEF.bonus]].forEach(([id,k,d])=>{const v=parseFloat($(id).value);if(Number.isFinite(v)&&v!==d)P.set(k,v)});
+  const url=location.href.split('#')[0]+'#'+P.toString();$('tLink').value=url;$('tOpen').href=url;$('tCopied').textContent='';
+}
+document.querySelectorAll('#teacher select,#teacher input:not(#tLink)').forEach(e=>e.addEventListener('input',buildLink));
+$('tCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('tLink').value);$('tCopied').textContent='Link copied. Post it for your class.'}catch(e){$('tLink').select();$('tCopied').textContent='Copy blocked. The link is selected; copy it with Ctrl+C.'}};
+$('tKeyBtn').onclick=()=>{showKey=!showKey;$('tKeyBtn').setAttribute('aria-pressed',showKey);$('tKeyBtn').textContent=showKey?'Hide answer key':'Show answer key';render()};
+$('tBig').onclick=()=>{const on=document.body.classList.toggle('big');$('tBig').setAttribute('aria-pressed',on)};
+buildLink();applyHash();addEventListener('hashchange',applyHash);
 }
 </script>
 
