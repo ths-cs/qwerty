@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QWERTY Key Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+[hidden]{display:none!important}
+/* VOICE everyday classroom tool, school colours
+   IDEA a real keyboard with its keycaps pulled off, caps spread on the desk to snap back in
+   PICTURE the full-width keyboard housing with empty wells; the tray of loose caps under it
+   COLOUR white ground, Toppenish maroon #822336, logo black and logo grey keycaps, green/red for right/wrong
+   TYPE Archivo wide 800 for title and caps + Archivo text
+   LAYOUT maroon band with logo, title and live stats; controls row; keyboard full width; tray below. Phone: same order, stats wrap */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141113);--ink:light-dark(#1d1719,#f3eef0);--muted:light-dark(#6d6064,#b5a8ad);--line:light-dark(#e7e0e2,#332b2e);--panel:light-dark(#f7f3f4,#1d181a);--m:#822336;--m2:light-dark(#822336,#c0506a);--case:light-dark(#231f20,#0a0909);--good:#2f8a55;--bad:#d4372a;--u:52px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.wrap{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.inner{max-width:1100px;margin:0 auto}
+header{background:var(--m);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:22px}
+header .inner{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px}
+.brand{display:flex;align-items:center;gap:16px;flex:1 1 360px}
+.brand svg{width:64px;height:auto;flex:none}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;letter-spacing:-.02em;font-weight:850;font-stretch:118%;margin:0}
+.brand p{margin:4px 0 0;font-size:16px;color:#f5dfe4}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{background:rgba(0,0,0,.22);border-radius:10px;padding:8px 14px;min-width:92px}
+.stat b{display:block;font-size:26px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat span{font-size:13px;color:#f5dfe4}
+.controls{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding-block:18px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;background:none;color:var(--ink);font:600 15px Archivo,sans-serif;padding:10px 14px;cursor:pointer;min-height:44px}
+.seg button+button{border-left:1.5px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--m);color:#fff}
+.seg button:hover:not([aria-pressed=true]){background:color-mix(in srgb,var(--m) 10%,transparent)}
+.grp{display:flex;flex-direction:column;gap:4px}
+.grp>small{font-size:13px;color:var(--muted)}
+label.chk{display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer;min-height:44px}
+label.chk input{width:18px;height:18px;accent-color:var(--m)}
+.btn{font:700 15px Archivo,sans-serif;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;border:1.5px solid var(--m2);background:none;color:var(--m2)}
+.btn.solid{background:var(--m);border-color:var(--m);color:#fff}
+.btn:hover{filter:brightness(1.1)}.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.4;cursor:default}
+.actions{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+.board{position:relative;background:var(--case);border-radius:16px;padding:14px;max-width:960px;margin:0 auto;box-shadow:inset 0 2px 0 rgba(255,255,255,.08),0 6px 0 light-dark(#120f10,#000)}
+.kb{display:grid;grid-template-columns:repeat(60,minmax(0,1fr));grid-auto-rows:var(--u)}
+.slot{padding:calc(var(--u)*.05);position:relative}
+.cap,.well{width:100%;height:100%;border-radius:calc(var(--u)*.12);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;line-height:1;user-select:none}
+.well{background:#0f0c0d;box-shadow:inset 0 2px 5px #000;border:1.5px dashed #4a4245;cursor:pointer}
+.slot.over .well,.slot.over .cap{outline:3px solid #e0a2b0;outline-offset:1px}
+.cap{background:linear-gradient(#f6f6f7,#d1d3d4);color:#231f20;border-bottom:calc(var(--u)*.07) solid #9fa2a5;font-size:calc(var(--u)*.36)}
+.cap.given{background:linear-gradient(#3d3739,#2e292b);color:#9b9295;border-bottom-color:#1a1617}
+.cap .t{font-size:.62em;opacity:.75;margin-bottom:.1em}
+.cap.mod{font-size:max(8px,calc(var(--u)*.2));font-weight:600;overflow:hidden;white-space:nowrap}
+.cap.lock{animation:pop .35s}
+.cap.wrong{background:linear-gradient(#ffd9d4,#f1a49b);border-bottom-color:var(--bad);color:#6d120b}
+.slot.bump .well::after,.slot.bump .cap::after{content:"";position:absolute;bottom:22%;left:38%;width:24%;height:3px;border-radius:2px;background:#8f878a}
+.slot.flash .well{background:var(--bad);border-color:var(--bad)}
+.tile{touch-action:none;cursor:grab;width:calc(var(--u)*var(--w) - var(--u)*.1);height:calc(var(--u)*.9);padding:0;border:0;font-family:inherit}
+.tile:focus-visible,.well:focus-visible{outline:3px solid var(--m2);outline-offset:2px}
+.tile.sel{outline:3px solid var(--m2);outline-offset:2px;transform:translateY(-3px)}
+.tile.lifted{opacity:.2}
+.ghost{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-50%) scale(1.1);box-shadow:0 10px 24px rgba(0,0,0,.35);cursor:grabbing}
+.trayhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin:26px 0 10px}
+.trayhead h2{margin:0;font-size:22px;font-weight:800;font-stretch:110%}
+.trayhead span{color:var(--muted);font-size:15px}
+#tray{display:flex;flex-wrap:wrap;gap:calc(var(--u)*.14);min-height:calc(var(--u) + 28px);padding:14px;border-radius:14px;background:var(--panel);border:1.5px solid var(--line)}
+#tray.over{border-color:var(--m2)}
+#tray .empty{color:var(--muted);align-self:center;font-size:15px}
+.tile.shake{animation:shake .4s}
+.done{position:absolute;inset:0;background:rgba(20,16,17,.88);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;padding:16px;gap:6px}
+.done h3{margin:0;font-size:clamp(26px,4vw,40px);font-weight:850;font-stretch:115%;letter-spacing:-.02em}
+.done p{margin:0;color:#e9dde0}
+.done .btn{margin-top:10px}
+#name{font:16px Archivo,sans-serif;padding:10px 12px;min-height:44px;width:14em;max-width:100%;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+#name:focus{outline:3px solid var(--m2);outline-offset:1px}
+#name.need{border-color:var(--bad);outline:3px solid var(--bad)}
+.done .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.done .btn.light{border-color:#fff;color:#fff}
+#copied{min-height:1.5em;font-size:14px}
+.done textarea{width:min(100%,520px);font:14px Archivo,sans-serif;border-radius:8px;padding:8px}
+.help{color:var(--muted);font-size:14px;margin:14px 0 40px}
+@keyframes pop{0%{transform:scale(.85);box-shadow:0 0 0 4px var(--good)}100%{transform:none}}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media(prefers-reduced-motion:reduce){.cap.lock,.tile.shake{animation:none}}
+@media(max-width:700px){.actions{margin-left:0}.stat b{font-size:20px}.stat{min-width:76px;padding:6px 10px}.brand svg{width:48px}}
+</style>
+</head>
+<body>
+<header class="wrap"><div class="inner">
+  <div class="brand">
+    <svg viewBox="0 0 590 567.57" aria-hidden="true"><polygon fill="#fff" points="590 292.25 590 0 0 0 0 292.25 162.97 292.25 162.97 331.22 111.89 331.22 111.89 567.57 478.11 567.57 478.11 331.22 427.03 331.22 427.03 292.25 590 292.25"/><polygon points="565 267.25 565 25 25 25 25 267.25 187.97 267.25 187.97 356.22 136.89 356.22 136.89 542.57 453.11 542.57 453.11 356.22 402.03 356.22 402.03 267.25 565 267.25"/><polygon fill="#d1d3d4" points="535.81 239.29 535.81 52.95 54.19 52.95 54.19 239.29 190.41 239.29 190.41 183.39 217.16 183.39 217.16 384.18 166.08 384.18 166.08 514.61 423.92 514.61 423.92 384.18 372.84 384.18 372.84 183.39 399.6 183.39 399.6 239.29 535.81 239.29"/><polygon fill="#822336" points="343.65 155.44 428.78 155.44 428.78 211.34 506.62 211.34 506.62 80.9 83.38 80.9 83.38 211.34 161.22 211.34 161.22 155.44 246.35 155.44 246.35 412.13 195.27 412.13 195.27 486.66 394.73 486.66 394.73 412.13 343.65 412.13 343.65 155.44"/></svg>
+    <div><h1>QWERTY Key Quiz</h1><p>Drag each key tile to its spot on the keyboard.</p></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="sPlaced">0/26</b><span>Placed</span></div>
+    <div class="stat"><b id="sTime">0:00</b><span>Time</span></div>
+    <div class="stat"><b id="sMiss">0</b><span>Misses</span></div>
+    <div class="stat"><b id="sScore">0</b><span>Score</span></div>
+    <div class="stat"><b id="sBest">–</b><span>Best score</span></div>
+  </div>
+</div></header>
+
+<main class="wrap"><div class="inner">
+  <div class="controls">
+    <div class="grp"><small>Your name</small><input id="name" type="text" autocomplete="name" placeholder="First and last name" maxlength="60"></div>
+    <div class="grp"><small>Keys to place</small><div class="seg" id="modeSeg">
+      <button data-v="letters">Letters</button><button data-v="num">+ Numbers</button><button data-v="all">Whole keyboard</button></div></div>
+    <div class="grp"><small>Check answers</small><div class="seg" id="fbSeg">
+      <button data-v="1">Each drop</button><button data-v="0">At the end</button></div></div>
+    <div class="grp"><small>Tile order</small><div class="seg" id="ordSeg">
+      <button data-v="abc">A–Z</button><button data-v="mix">Shuffled · double points</button></div></div>
+    <label class="chk"><input type="checkbox" id="bumps" checked> F and J bumps</label>
+    <div class="actions">
+      <button class="btn" id="peek">Peek 2s</button>
+      <button class="btn" id="check" hidden>Check</button>
+      <button class="btn solid" id="newRound">New round</button>
+    </div>
+  </div>
+  <div class="board" id="board"><div class="kb" id="kb"></div></div>
+  <div class="trayhead"><h2>Key tiles</h2><span id="trayInfo"></span></div>
+  <div id="tray"></div>
+  <p class="help">Drag a tile onto the keyboard, or click a tile and then click its spot. In “At the end” mode you can move tiles around, or drag one back to the tray, before pressing Check. Dark keys are already in place. Each key is worth 10 points; a miss costs 3 and a peek costs 10. Shuffled rounds score double.</p>
+</div></main>
+
+<script>
+{
+// Google Form pre-filled link, ending at "entry.<id>=". The result line is added after it.
+const FORM_URL='https://docs.google.com/forms/d/e/1FAIpQLSds8PoJrnLuHCggSvthLS4KNVsU0ILnXAspzHScUM0wlxRexg/viewform?usp=pp_url&entry.560534480=';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L=c=>({l:c,c:'letter'}), N=(l,t)=>({l,t,c:'num'}), S=(l,t,w=1)=>({l,t,w,c:'sym'}), M=(l,w)=>({l,w,c:'mod'});
+const ROWS=[
+ [S('`','~'),N('1','!'),N('2','@'),N('3','#'),N('4','$'),N('5','%'),N('6','^'),N('7','&'),N('8','*'),N('9','('),N('0',')'),S('-','_'),S('=','+'),M('Backspace',2)],
+ [M('Tab',1.5),...'QWERTYUIOP'.split('').map(L),S('[','{'),S(']','}'),S('\\','|',1.5)],
+ [M('Caps Lock',1.75),...'ASDFGHJKL'.split('').map(L),S(';',':'),S("'",'"'),M('Enter',2.25)],
+ [M('Shift',2.25),...'ZXCVBNM'.split('').map(L),S(',','<'),S('.','>'),S('/','?'),M('Shift',2.75)],
+ [M('Ctrl',1.5),M('Alt',1.5),M('Space',9),M('Alt',1.5),M('Ctrl',1.5)]];
+const KEYS=[];ROWS.forEach((r,ri)=>r.forEach((k,ci)=>KEYS.push({...k,w:k.w||1,id:'k'+ri+'_'+ci,row:ri})));
+const MODES={letters:['letter'],num:['letter','num'],all:['letter','num','sym','mod']};
+const $=id=>document.getElementById(id);
+let st, sel=null, peeking=false, tick=null;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const CAT=['letter','num','sym','mod'];
+const abc=a=>a.sort((x,y)=>CAT.indexOf(x.c)-CAT.indexOf(y.c)||x.l.localeCompare(y.l));
+const quizKeys=()=>KEYS.filter(k=>MODES[st.mode].includes(k.c));
+const keyById=id=>KEYS.find(k=>k.id===id);
+const tileById=id=>st.tiles.find(t=>t.id===id);
+const fmt=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const elapsed=()=>st.start?(st.end||Date.now())-st.start:0;
+const who=()=>$('name').value.trim();
+const bestKey=()=>'kbq-score-'+st.mode+'-'+(st.instant?'i':'c')+'-'+st.order+'-'+who().toLowerCase();
+const MODE_NAME={letters:'Letters',num:'Letters + numbers',all:'Whole keyboard'};
+function resultText(){return `${who()} · QWERTY Key Quiz · ${MODE_NAME[st.mode]}, ${st.instant?'checked each drop':'checked at the end'}, ${st.order==='mix'?'shuffled':'A–Z'} · ${st.tiles.length} keys in ${fmt(elapsed())} · ${st.misses} ${st.misses===1?'miss':'misses'} · ${st.peeks} ${st.peeks===1?'peek':'peeks'} · ${score()} points · ${new Date(st.end).toLocaleString([], {dateStyle:'medium',timeStyle:'short'})}`}
+async function copyResults(){
+  if(!who()){$('name').classList.add('need');$('name').focus();st.copyMsg='Type your name above first, then copy.';render();return}
+  try{await navigator.clipboard.writeText(resultText());st.copyMsg='Copied. Paste it into the Results box of the score form.';st.copyFallback=false}
+  catch(e){st.copyMsg='Copy blocked. Select the text below and copy it:';st.copyFallback=true}
+  render();if(st.copyFallback)document.querySelector('.done textarea')?.select();
+}
+const score=()=>Math.max(0,Object.keys(st.locked).length*10-st.misses*3-st.peeks*10)*(st.order==='mix'?2:1);
+
+function newRound(mode=st?.mode||'letters',instant=st?st.instant:true,bumps=st?st.bumps:true,order=st?.order||'abc'){
+  st={mode,instant,bumps,order,placed:{},locked:{},wrong:{},misses:0,peeks:0,trouble:{},start:0,end:0,done:false};
+  st.tiles=(order==='mix'?shuffle:abc)(KEYS.filter(k=>MODES[mode].includes(k.c)).map((k,i)=>({id:'t'+i,l:k.l,t:k.t,w:k.w,c:k.c})));
+  sel=null;clearInterval(tick);tick=null;render();
+}
+const capHTML=(k,cls='')=>{const mod=k.c==='mod';return `<span class="cap ${mod?'mod ':''}${cls}">${k.t&&!mod?`<span class="t">${esc(k.t)}</span>`:''}${esc(mod?k.l:k.l)}</span>`};
+const tileHTML=t=>`<button class="tile${sel===t.id?' sel':''}" data-tile="${t.id}" style="--w:${t.w}" aria-label="Key ${esc(t.l)}">${capHTML(t)}</button>`;
+
+function render(){
+  const q=MODES[st.mode];
+  $('kb').innerHTML=KEYS.map(k=>{
+    const bump=st.bumps&&(k.l==='F'||k.l==='J')?' bump':'';
+    let inner;
+    if(!q.includes(k.c)) inner=capHTML(k,'given');
+    else if(peeking&&!st.placed[k.id]) inner=capHTML(k,'given');
+    else if(st.placed[k.id]){const t=tileById(st.placed[k.id]);
+      inner=st.locked[k.id]?capHTML(t,st.justLocked===k.id?'lock':''):tileHTML(t).replace('class="tile','class="tile'+(st.wrong[k.id]?' wrongt':''));
+      if(st.wrong[k.id]) inner=inner.replace('class="cap','class="cap wrong');}
+    else inner=`<span class="well" role="button" tabindex="0" aria-label="Empty key"></span>`;
+    return `<div class="slot${bump}" data-slot="${k.id}" style="grid-column:span ${k.w*4}">${inner}</div>`}).join('');
+  const tray=st.tiles.filter(t=>!Object.values(st.placed).includes(t.id));
+  $('tray').innerHTML=tray.length?tray.map(tileHTML).join(''):`<span class="empty">${st.done?'All keys placed.':'Tray empty. Press Check to see how you did.'}</span>`;
+  const total=st.tiles.length, ok=Object.keys(st.locked).length;
+  $('sPlaced').textContent=(st.instant?ok:Object.keys(st.placed).length)+'/'+total;
+  $('sMiss').textContent=st.misses;
+  $('sScore').textContent=score();
+  const b=store.get(bestKey());$('sBest').textContent=b??'–';
+  $('trayInfo').textContent=tray.length+' left · '+({letters:'letters A–Z',num:'letters and numbers',all:'every key'})[st.mode];
+  $('check').hidden=st.instant||st.done;
+  $('check').disabled=Object.keys(st.placed).length===0;
+  $('peek').disabled=st.done;
+  document.querySelectorAll('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.mode));
+  document.querySelectorAll('#fbSeg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v==='1')===st.instant));
+  document.querySelectorAll('#ordSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.order));
+  $('bumps').checked=st.bumps;
+  const old=$('board').querySelector('.done');if(old)old.remove();
+  if(st.done){const tr=Object.entries(st.trouble).sort((a,b)=>b[1]-a[1]).slice(0,6);
+    const d=document.createElement('div');d.className='done';
+    d.innerHTML=`<h3>${st.misses===0&&st.peeks===0?'Perfect keyboard!':'Keyboard complete'}</h3>${who()?`<p>${esc(who())}</p>`:''}<p>${total} keys in ${fmt(elapsed())} with ${st.misses} ${st.misses===1?'miss':'misses'} and ${st.peeks} ${st.peeks===1?'peek':'peeks'}</p><p><b style="font-size:22px">${score()} points</b>${st.order==='mix'?' (shuffled, double points)':''}${st.newBest?' · new best score':''}</p>${tr.length?`<p>Keys to practise: ${tr.map(([l,n])=>esc(l)+(n>1?' ×'+n:'')).join(', ')}</p>`:''}<div class="row"><button class="btn light" id="copy">Copy results</button>${FORM_URL?`<a class="btn solid" id="send" href="${esc(FORM_URL+encodeURIComponent(resultText()))}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;border-color:#fff">Send score to teacher</a>`:''}<button class="btn light" id="again">Play again</button></div><p id="copied" aria-live="polite">${esc(st.copyMsg||'')}</p>${st.copyFallback?`<textarea rows="3" readonly>${esc(resultText())}</textarea>`:''}`;
+    $('board').appendChild(d);$('again').onclick=()=>newRound();$('copy').onclick=copyResults;if($('send'))$('send').onclick=e=>{if(!who()){e.preventDefault();$('name').classList.add('need');$('name').focus();st.copyMsg='Type your name above first, then press Send score to teacher.';render()}};}
+  updateTime();st.justLocked=null;
+}
+function updateTime(){$('sTime').textContent=fmt(elapsed())}
+function startClock(){if(!st.start){st.start=Date.now();tick=setInterval(updateTime,250)}}
+function finish(){st.done=true;st.end=Date.now();clearInterval(tick);
+  const s=score(),b=store.get(bestKey());if(b==null||s>+b){store.set(bestKey(),s);st.newBest=true}render()}
+const slotOfTile=tid=>Object.keys(st.placed).find(s=>st.placed[s]===tid);
+function toTray(tid){const s=slotOfTile(tid);if(s){delete st.placed[s];delete st.wrong[s]}}
+function drop(tid,sid){
+  if(st.done||st.locked[sid])return;const k=keyById(sid),t=tileById(tid);if(!k||!t||!MODES[st.mode].includes(k.c))return;
+  startClock();sel=null;
+  if(st.instant){
+    if(t.l===k.l){toTray(tid);st.placed[sid]=tid;st.locked[sid]=1;st.justLocked=sid;render();
+      if(Object.keys(st.locked).length===st.tiles.length)finish();}
+    else{st.misses++;st.trouble[t.l]=(st.trouble[t.l]||0)+1;toTray(tid);render();
+      const el=document.querySelector(`[data-slot="${sid}"]`);el?.classList.add('flash');setTimeout(()=>el?.classList.remove('flash'),350);
+      document.querySelector(`[data-tile="${tid}"]`)?.classList.add('shake');}
+  }else{
+    const from=slotOfTile(tid),occ=st.placed[sid];
+    toTray(tid);if(occ){delete st.placed[sid];if(from)st.placed[from]=occ}
+    st.placed[sid]=tid;delete st.wrong[sid];render();
+  }
+}
+$('check').onclick=()=>{let bad=0;
+  for(const [sid,tid] of Object.entries(st.placed)){if(st.locked[sid])continue;const t=tileById(tid);
+    if(t.l===keyById(sid).l){st.locked[sid]=1;delete st.wrong[sid]}else if(!st.wrong[sid]){st.wrong[sid]=1;bad++;st.misses++;st.trouble[t.l]=(st.trouble[t.l]||0)+1}}
+  render();if(Object.keys(st.locked).length===st.tiles.length)finish();};
+
+// pointer drag + click-to-place
+let drag=null;
+const hit=(x,y)=>{const el=document.elementFromPoint(x,y);return{slot:el?.closest('[data-slot]'),tray:el?.closest('#tray')}};
+const clearOver=()=>document.querySelectorAll('.over').forEach(e=>e.classList.remove('over'));
+document.addEventListener('pointerdown',e=>{const tile=e.target.closest('.tile');if(!tile||st.done||e.button>0)return;
+  drag={tid:tile.dataset.tile,x:e.clientX,y:e.clientY,el:tile,moved:false};});
+document.addEventListener('pointermove',e=>{if(!drag)return;
+  if(!drag.moved){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;drag.moved=true;startClock();
+    drag.g=drag.el.cloneNode(true);drag.g.classList.add('ghost');drag.g.classList.remove('sel');document.body.appendChild(drag.g);drag.el.classList.add('lifted');}
+  drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px';
+  clearOver();const h=hit(e.clientX,e.clientY);(h.slot||h.tray)?.classList.add('over');});
+document.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;clearOver();
+  if(!d.moved){sel=sel===d.tid?null:d.tid;render();return}
+  d.g.remove();d.el.classList.remove('lifted');const h=hit(e.clientX,e.clientY);
+  if(h.slot)drop(d.tid,h.slot.dataset.slot);else if(h.tray){toTray(d.tid);render()}else render();});
+document.addEventListener('pointercancel',()=>{if(drag?.g)drag.g.remove();drag=null;clearOver();render()});
+$('kb').addEventListener('click',e=>{const w=e.target.closest('.well');if(w&&sel)drop(sel,w.closest('[data-slot]').dataset.slot)});
+$('kb').addEventListener('keydown',e=>{const w=e.target.closest('.well');if(w&&sel&&(e.key==='Enter'||e.key===' ')){e.preventDefault();drop(sel,w.closest('[data-slot]').dataset.slot)}});
+$('tray').addEventListener('click',e=>{if(sel&&!e.target.closest('.tile')&&slotOfTile(sel)){toTray(sel);sel=null;render()}});
+document.addEventListener('keydown',e=>{const t=e.target.closest?.('.tile');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sel=sel===t.dataset.tile?null:t.dataset.tile;render();document.querySelector(`[data-tile="${sel}"]`)?.focus()}});
+
+$('modeSeg').onclick=e=>{const b=e.target.closest('button');if(b)newRound(b.dataset.v)};
+$('fbSeg').onclick=e=>{const b=e.target.closest('button');if(b)newRound(st.mode,b.dataset.v==='1')};
+$('ordSeg').onclick=e=>{const b=e.target.closest('button');if(b)newRound(st.mode,st.instant,st.bumps,b.dataset.v)};
+try{$('name').value=localStorage.getItem('kbq-name')||''}catch(e){}
+$('name').oninput=()=>{$('name').classList.remove('need');if(st.done){st.copyMsg='';render()}try{localStorage.setItem('kbq-name',$('name').value)}catch(e){}
+  const b=store.get(bestKey());$('sBest').textContent=b??'–'};
+$('bumps').onchange=e=>{st.bumps=e.target.checked;render()};
+$('newRound').onclick=()=>newRound();
+$('peek').onclick=()=>{if(peeking||st.done)return;peeking=true;st.peeks++;startClock();render();setTimeout(()=>{peeking=false;render()},2000)};
+
+const ro=new ResizeObserver(()=>{const w=$('kb').clientWidth;document.documentElement.style.setProperty('--u',(w/15)+'px')});
+ro.observe($('kb'));
+newRound();
+}
+</script>
+
+</body>
+</html>
