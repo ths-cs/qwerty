@@ -317,7 +317,9 @@ $('bumps').onchange=e=>{st.bumps=e.target.checked;render()};
 $('newRound').onclick=()=>newRound();
 $('peek').onclick=()=>{if(peeking||st.done||!nameOK||!CFG.peek)return;peeking=true;st.peeks++;startClock();render();setTimeout(()=>{peeking=false;render()},2000)};
 
-const ro=new ResizeObserver(()=>{const w=$('kb').clientWidth;document.documentElement.style.setProperty('--u',(w/15)+'px')});
+let lastU=0,raf=0;
+const sizeKeys=()=>{raf=0;const u=Math.round($('kb').clientWidth/15*2)/2;if(u&&Math.abs(u-lastU)>=1){lastU=u;document.documentElement.style.setProperty('--u',u+'px')}};
+const ro=new ResizeObserver(()=>{if(!raf)raf=requestAnimationFrame(sizeKeys)});
 ro.observe($('kb'));
 const MODE_P={letters:'letters',num:'num',numbers:'num',all:'all'};
 const numP=(P,k,d,lo,hi)=>{const v=parseFloat(P.get(k));return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d};
